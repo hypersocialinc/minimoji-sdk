@@ -160,6 +160,9 @@ Rules:
   half a second, done in the background on attach).
 - Still on the server with a builder attached: saving, a friend's head by
   key, CDN URLs, the `.png` renders.
+- A grid of `.png` stills (a picker, a list of people): add `&frame=face`
+  to `<service>/avatars/<key>.png?size=256`, so every face is the same size
+  and a tall hat or long hair is clipped at the edge instead of shrinking it.
 - **A failed or slow device build is answered by the server**: a throw or
   more than `timeout` (10 s) retries the tap on the server path; three
   failures in a row stop the device until the editor reopens

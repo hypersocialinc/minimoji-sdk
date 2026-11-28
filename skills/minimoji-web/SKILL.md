@@ -170,6 +170,11 @@ export function SavedHead({ avatar, avatarKey, service }: { avatar: AvatarInput;
   (drawn at save), or any transparent picture of the head. A character has
   no saved picture until it is saved: ship your own still (the homepage
   ships `.webp` stills), or no poster.
+- A grid of stills (a picker, a list of people): add `&frame=face`, which
+  frames each picture by the head's skin, so every face is the same size and
+  a tall hat or long hair is clipped at the edge instead of shrinking it.
+  Leave it off for a poster under a live head (the default frames the whole
+  head, as the live head does).
 - A small resting D.A.S.H. needs no poster: the first builds in about
   0.2–0.35 s, the rest about 50–120 ms each, and each draws at its final size
   from its first frame (§ 8, `rest`).
