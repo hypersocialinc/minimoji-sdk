@@ -125,6 +125,14 @@ export interface HeadPerformanceStage {
   /** a face set quietly; `id` picks a tile. A change to a mood with stickers pops them (`bursts`), unless `catchUp`:
    *  the face held where a line jumped to (a seek, a stall), put back without its stickers */
   setMood(mood: string, id?: string, catchUp?: boolean): void;
+  /** change a head with the whirl: the old head spins (two turns, stretched), the new one comes out of the last half
+   *  turn and stops on a spring. The old head stays until the new one is built (its sculpted parts in). Resolves when
+   *  the whirl is over and the old head is disposed. `id` picks a tile (omit on a solo stage; an unknown id throws).
+   *  The head keeps its id, mood, live source and place. A second call mid-whirl: the oldest head goes at once, the
+   *  newest whirls in, and both promises resolve when it lands. Reduced motion (`reduceMotion`, or a live page's
+   *  prefers-reduced-motion): the new head at once, resolving on the next frame. A stepped stage whirls on its
+   *  steps: step it, then await. `setAvatar` stays instant */
+  swapAvatar(doc: object, options?: { id?: string; character?: { id: string } | null }): Promise<void>;
   /** replace the stage's head(s) with one solo baked head (a tiled stage becomes solo) */
   setBakedHead(prepared: PreparedBakedHead, options?: { colors?: Readonly<Record<string, string>> | null }): void;
   /** recolour the solo baked head by colour slot, live (no reload); throws on an unknown slot, a colour that is not

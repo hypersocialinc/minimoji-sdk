@@ -56,6 +56,10 @@ Node 20 or later, no dependencies. Prefer no global install? Run
 
 `@minimoji/react` and `@minimoji/heads` (`web/react`, `web/heads`):
 
+- **19.3.0**: the vanilla stage changes a head with the whirl. `await stage.swapAvatar(doc, { id })` keeps the old
+  head until the new one is built, spins it two turns and brings the new one out of the last half turn on a spring,
+  as `<MinimojiHead>` and the Kit do; the head keeps its tile, mood and live source, so a look picker needs no
+  remount. `setAvatar` stays instant.
 - **19.2.1**: a head's canvas follows its anchor both ways. A resting head whose anchor shrank while an ancestor's
   transform was still easing (a pane header closing with a scale, a FLIP) kept the canvas it was sized with mid-way,
   drawn oversized until remounted; the stage now follows a surface until its size stops changing, and wakes on an

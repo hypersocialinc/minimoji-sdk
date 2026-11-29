@@ -717,6 +717,22 @@ export function TalkAsYourAvatar({ avatar }: { avatar: object }) {
   `stage.setPerformance(source, id)` takes any live source (anything with
   `performance()`); `id` picks a tile.
 
+### Change a head with the whirl (vanilla stage)
+
+A look picker on the vanilla bundle changes the head with the phone's spin,
+no remount:
+
+```js
+await stage.swapAvatar(nextDoc, { id: 'guest' });   // id: the tile; omit on a solo stage
+```
+
+The old head stays until the new one is built, turns two turns and the new
+one comes out of the last half turn on a spring (the same timing as
+`<MinimojiHead>` and the Kit). It resolves when the whirl is over and the old
+head is disposed. The head keeps its tile, mood, live source and mouthed
+text. A second call mid-whirl ends on the newest look. Reduced motion trades
+at once. `setAvatar` stays instant. On a stepped stage, step it, then await.
+
 ### Emotes with speech
 
 Two ways, pick one per head:
