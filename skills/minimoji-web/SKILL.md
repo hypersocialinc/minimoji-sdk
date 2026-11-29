@@ -733,6 +733,27 @@ head is disposed. The head keeps its tile, mood, live source and mouthed
 text. A second call mid-whirl ends on the newest look. Reduced motion trades
 at once. `setAvatar` stays instant. On a stepped stage, step it, then await.
 
+A new colour changes in place; only a new shape spins. `whirl: false` is the
+instant change on any head, a tile too (the old head stays until the new one
+is built, then the new one is drawn in its place; the promise resolves on the
+next frame):
+
+```js
+await stage.swapAvatar({ ...doc, skin: 'deep' }, { id: 'guest', whirl: false });   // colour, skin: no spin
+await stage.swapAvatar({ ...doc, hair: { ...doc.hair, style: 'bob' } }, { id: 'guest' });   // a style: the whirl
+```
+
+An editor's lists come from the same bundle (and `@minimoji/react`), with the
+same values: `INVENTORY`, `optionsFor(doc, 'hair.style')` (each value with
+`allowed`), `optionLabel(value)` for a tile's words, `swatchHex(path, value)`
+for a chip, `HAIR_COLORS` / `HAIR_IDS`, and `normalize(doc)`:
+
+```js
+import { mountHeadPerformance, optionsFor, optionLabel, swatchHex, HAIR_COLORS } from 'https://www.minimoji.com/sdk/minimoji-heads.js';
+const styles = optionsFor(doc, 'hair.style').filter(o => o.allowed).map(o => ({ value: o.value, label: optionLabel(o.value) }));
+const colours = HAIR_COLORS.map(c => ({ id: c.id, hex: c.hex }));
+```
+
 ### Emotes with speech
 
 Two ways, pick one per head:

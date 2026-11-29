@@ -56,6 +56,10 @@ Node 20 or later, no dependencies. Prefer no global install? Run
 
 `@minimoji/react` and `@minimoji/heads` (`web/react`, `web/heads`):
 
+- **19.4.0**: a tile's head changes with no spin: `stage.swapAvatar(doc, { id, whirl: false })` (a new hair colour or
+  skin in place; a new style keeps the whirl). The hosted bundle exports an editor's lists, the same as
+  `@minimoji/react`'s: `normalize`, `INVENTORY`, `optionsFor`, `optionLabel`, `swatchHex`, and the new `HAIR_COLORS`
+  and `HAIR_IDS` (in `@minimoji/react` too).
 - **19.3.0**: the vanilla stage changes a head with the whirl. `await stage.swapAvatar(doc, { id })` keeps the old
   head until the new one is built, spins it two turns and brings the new one out of the last half turn on a spring,
   as `<MinimojiHead>` and the Kit do; the head keeps its tile, mood and live source, so a look picker needs no

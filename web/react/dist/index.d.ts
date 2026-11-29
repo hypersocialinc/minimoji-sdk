@@ -755,6 +755,12 @@ export const THUMB_FIELDS: readonly AvatarPath[];
 export const OPTION_LABELS: Readonly<Record<string, string>>;
 /** the words on a tile for one option value: `fullLight` → "Light + stache", `coilsCrop` → "Coils Crop" */
 export function optionLabel(value: unknown): string;
+/** a hair colour: `id` is what `hair.color` holds, `hex` its chip, `w` its weight in randomAvatar (@minimoji/core palette.js) */
+export interface HairColorSwatch { id: HairColor; label: string; hex: string; w: number }
+/** every hair colour, in picker order */
+export const HAIR_COLORS: readonly HairColorSwatch[];
+/** HAIR_COLORS' ids */
+export const HAIR_IDS: readonly HairColor[];
 
 // ---- SAYING A LINE (src/line.js, src/MinimojiCaptions.js; the format: docs/speech-line-format.md) ----
 export type { SpeechLine, LineCue, LineLetter, ProviderAlignment, AuthoredCue, CueAt, LookTarget, CueStage } from './engine/line';

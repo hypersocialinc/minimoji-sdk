@@ -131,8 +131,11 @@ export interface HeadPerformanceStage {
    *  The head keeps its id, mood, live source and place. A second call mid-whirl: the oldest head goes at once, the
    *  newest whirls in, and both promises resolve when it lands. Reduced motion (`reduceMotion`, or a live page's
    *  prefers-reduced-motion): the new head at once, resolving on the next frame. A stepped stage whirls on its
-   *  steps: step it, then await. `setAvatar` stays instant */
-  swapAvatar(doc: object, options?: { id?: string; character?: { id: string } | null }): Promise<void>;
+   *  steps: step it, then await. `setAvatar` stays instant (solo only).
+   *  `whirl: false` (default true): that same instant change on any head, a tile too: the old head stays until the
+   *  new one is built, then the new one is drawn in its place with no turn, stretch or spring (a new hair colour or
+   *  skin; keep the whirl for a new style); the promise resolves on the next frame. A call mid-whirl ends that whirl on the newest look; earlier promises settle */
+  swapAvatar(doc: object, options?: { id?: string; character?: { id: string } | null; whirl?: boolean }): Promise<void>;
   /** replace the stage's head(s) with one solo baked head (a tiled stage becomes solo) */
   setBakedHead(prepared: PreparedBakedHead, options?: { colors?: Readonly<Record<string, string>> | null }): void;
   /** recolour the solo baked head by colour slot, live (no reload); throws on an unknown slot, a colour that is not
@@ -319,3 +322,23 @@ export interface HeadPoster {
 export function mountHeadPoster(container: HTMLElement, options: { src: string; puff?: string | null }): HeadPoster;
 /** the loader's style sheet (mountHeadPoster adds it to the page once) */
 export const POSTER_CSS: string;
+
+// ---- AN EDITOR'S LISTS (@minimoji/core; the same values as @minimoji/react's) ----
+/** a hair colour: `id` is what a document's `hair.color` holds, `hex` its chip, `w` its weight in a random head */
+export interface HairColorSwatch { id: string; label: string; hex: string; w: number }
+/** every hair colour, in picker order */
+export const HAIR_COLORS: readonly HairColorSwatch[];
+/** HAIR_COLORS' ids */
+export const HAIR_IDS: readonly string[];
+/** one value a field may take; `allowed` false where normalize would refuse it on this head */
+export interface FieldOption { value: string | boolean; allowed: boolean; reason?: string | null }
+/** every part and value a document may name (hair styles, skins, glasses, …): packages/core/inventory.json */
+export const INVENTORY: Readonly<Record<string, unknown>>;
+/** a document filled in and checked (the acceptance contract): unknown or missing values become defaults */
+export function normalize(doc: object): Record<string, unknown>;
+/** every value field `path` ('hair.style', 'hair.color', 'skin', 'glasses.style', …) may take on this head; [] for a number */
+export function optionsFor(doc: object, path: string): FieldOption[];
+/** the words on a tile for one option value: `fullLight` → "Light + stache" */
+export function optionLabel(value: unknown): string;
+/** a hex for a colour chip beside a skin / hair / eye / accessory colour, or undefined */
+export function swatchHex(path: string, value: unknown): string | undefined;
