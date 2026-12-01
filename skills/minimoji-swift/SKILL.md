@@ -695,6 +695,19 @@ struct DashSaysHey: View {
   on-device dictation) give phrase captions and word cues, such as a nod on
   "yes". `transcript:` gives one caption over the voiced part. Samples in
   memory go through `say(pcm:sampleRate:…)` instead, which is not cached.
+- **A reply that streams (play it as it arrives):** `let stream = host.stream(mood: "happy")`
+  returns a `LineStream`; `stream.append(pcm: piece, sampleRate: 24_000, letters: lettersItTimed)`
+  as each piece of audio lands (the first starts the sound, pieces join with
+  no gap), `stream.append(pcm: [], sampleRate: 24_000, words: words)` when
+  words come after their sound, then `stream.finish()` (the line ends,
+  `.ended`, when its sound has played) or `stream.cancel()`. Times are
+  seconds from the stream's first sample: offset each sentence's own times
+  by the sound before it. The mouth is the one `say(pcm:…)` would build of
+  the whole clip, letters sent with their own piece or ahead of it (letters
+  that only start mid-stream shape the frames from there on). If pieces stop coming, the mouth rests and the line waits
+  `timeout:` seconds (10 by default), then ends `.stopped`. Works with
+  `audioSession: .leaveAlone` while a mic records (`.playAndRecord`).
+  Captions, cues, `pause()` and `onEnd` behave as for any line.
 - **Pass your TTS alignment and the lips land on the letters:** `letters:`
   shapes the mouth from the words instead of guessing from the sound, so the
   lips meet on m, b and p and only there, and a vowel never snaps shut.
