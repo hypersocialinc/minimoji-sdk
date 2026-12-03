@@ -215,6 +215,12 @@ MinimojiMetalHeadView(document: theirs).frame(width: 96, height: 96)
   scrolled away, scene inactive) and resume without a jump; `autoPause:
   false` opts out, `isActive: false` still pauses. Don't add your own
   on-appear/disappear `isActive` toggling just for visibility.
+- To turn the head itself toward a finger or the phone's tilt, pass
+  `inspectionYaw:` (+ toward the right of the screen) and `inspectionPitch:`
+  (+ looks up), radians, on top of the head's own motion: it still talks,
+  gestures and glances while turned. Cap them (the Minimoji app uses 0.3 and
+  0.18); never rotate the view to fake a turn. Metal only: `MinimojiHeadView`
+  (RealityKit) takes neither.
 - A small D.A.S.H. you drive with `agentState:` takes `lite: .agent`
   (`AvatarService.Lite`): lite, but it keeps his agent screens (the dots,
   code, check and `!`), which `lite: true` leaves out. About 4.3 MB at
