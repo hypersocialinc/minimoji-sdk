@@ -56,6 +56,10 @@ Node 20 or later, no dependencies. Prefer no global install? Run
 
 `@minimoji/react` and `@minimoji/heads` (`web/react`, `web/heads`):
 
+- **19.5.0**: D.A.S.H.'s `errored` is a big bold red x x that glitches, and a new `agentState: 'unreachable'`
+  (the agent's machine cannot be reached): the same x x in amber, calm, the head tilting slowly over waiting's `…`.
+  Any other head shows x eyes and a thought bubble with amber dots. No re-bake: every bake 19 D.A.S.H. shows both.
+  An older SDK ignores `unreachable`.
 - **19.4.0**: a tile's head changes with no spin: `stage.swapAvatar(doc, { id, whirl: false })` (a new hair colour or
   skin in place; a new style keeps the whirl). The hosted bundle exports an editor's lists, the same as
   `@minimoji/react`'s: `normalize`, `INVENTORY`, `optionsFor`, `optionLabel`, `swatchHex`, and the new `HAIR_COLORS`
