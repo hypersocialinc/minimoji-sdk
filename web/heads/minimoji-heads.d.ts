@@ -54,7 +54,8 @@ export interface HeadPerformanceOptions {
   poster?: HeadPoster | string | null;
   /** a screen face's (D.A.S.H.'s) CRT look, scanlines and glass following the mood: 0 off, 1 (the default), 2 loud. A head of skin ignores it */
   crt?: 0 | 1 | 2;
-  /** what the head shows for an agent: 'thinking' | 'working' | 'needsYou' | 'waiting' | 'done' | 'errored' | 'asleep'.
+  /** what the head shows for an agent: 'thinking' | 'working' | 'needsYou' | 'waiting' | 'done' | 'errored' | 'asleep' |
+   *  'connecting' | 'unreachable' (errored: a big red x x that glitches; unreachable: the same x x in amber, calm).
    *  D.A.S.H.'s screen shows it (bake 19); any other head its own face and one held sticker (working: a keyboard).
    *  null (the default) leaves the head as it was */
   agentState?: string | null;

@@ -87,7 +87,7 @@ export type TalkStyle = 'arcs' | 'lines' | 'mouth';
 export type ScreenCrt = 0 | 1 | 2;
 /** what D.A.S.H.'s screen shows for an agent (bake 19): a thinking wave, working code flowing up, or his face in the
  *  state's colour on dark glass ('needs-you' and 'needs_you' are 'needsYou') */
-export type AgentState = 'thinking' | 'working' | 'needsYou' | 'needs-you' | 'waiting' | 'done' | 'errored' | 'asleep' | 'connecting';
+export type AgentState = 'thinking' | 'working' | 'needsYou' | 'needs-you' | 'waiting' | 'done' | 'errored' | 'asleep' | 'connecting' | 'unreachable';
 /** sampled once per rendered frame, right before the head's update; `t` is the stage clock in seconds */
 export type PerformanceInput = (t: number) => PerformanceSnapshot | null | undefined;
 
@@ -420,8 +420,10 @@ export interface MinimojiHeadProps {
    *  (code flowing up), or his face for 'needsYou' | 'waiting' | 'done' | 'errored' | 'asleep' in the state's colour. Any
    *  other head shows it with its own face and one held sticker in the state's colour (or `screenColor`); 'working' types
    *  on a small keyboard. 'connecting' turns his screen into a 16 × 8 dot matrix, a mint wave scrolling over a yellow
-   *  progress bar (`agentProgress`); any other head thinks for it, as for 'thinking'. null (the default) leaves the
-   *  head exactly as it was */
+   *  progress bar (`agentProgress`); any other head thinks for it, as for 'thinking'. 'errored' is a big red x x that
+   *  glitches; 'unreachable' (the agent's machine cannot be reached) the same x x in amber, calm, the head tilting slowly
+   *  over waiting's dots (any other head: x eyes and a thought bubble with amber dots). An older SDK ignores
+   *  'unreachable'. null (the default) leaves the head exactly as it was */
   agentState?: AgentState | null;
   /** 'connecting's progress bar, 0..1 (clamped): a host with four steps sends 0, .25, .5, .75, 1, and the bar eases to
    *  each. null (the default) shows only a pulse at its start */

@@ -443,8 +443,10 @@ cue = HeadCue(.forMood("laugh"), generation: cues)       // one of laugh's three
   a wave of three neon dots in his theme's colours; `.working` is code
   flowing up; `.needsYou` is one big glitching neon `!` in place of his face;
   the rest are his face in the state's colour on dark glass: `.waiting` (eyes up, a `…`
-  mouth), `.done` (a check that stays), `.errored` (`> <` eyes, a zigzag
-  mouth, an RGB glitch), `.asleep` (closed eyes). Each state has its own
+  mouth), `.done` (a check that stays), `.errored` (big bold red x x, a small
+  round mouth, an RGB glitch), `.unreachable` (the agent's machine cannot be
+  reached: the same x x in amber, calm, the head tilting slowly over waiting's
+  `…`; an older Kit's `AgentState(id:)` is nil for it), `.asleep` (closed eyes). Each state has its own
   colour; pass your app's with `screenColor: "#ff9f43"` and `screenGlass:`
   (about `0.3` keeps the glass dark, `2.2` floods it). `nil` (the default)
   leaves the screen exactly as it was. A
@@ -469,7 +471,8 @@ cue = HeadCue(.forMood("laugh"), generation: cues)       // one of laugh's three
   0.35 s, still while it thinks), and every few seconds a look up and aside
   with the bubble; `.needsYou` surprised with one `!` standing behind the head; `.waiting` a glance
   up and a clock in a thought bubble; `.done` a nod and a check behind the head that stays; `.errored` X
-  eyes, a head shake every 3 s and a ✕ in a thought bubble; `.asleep` the gentle asleep pose
+  eyes, a head shake every 3 s and a ✕ in a thought bubble; `.unreachable` X eyes held still and a thought
+  bubble with dots in its amber; `.asleep` the gentle asleep pose
   with Zs rising beside it. `nil` hands back the neutral face. On a `FaceLife` you draw
   yourself, `agentStickers` is each frame's stickers (`AgentSticker`, in skull
   diameters from the skull's centre). Runtime only: any bake works.
