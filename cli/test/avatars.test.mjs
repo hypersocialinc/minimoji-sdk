@@ -10,8 +10,8 @@ const DOC = { v: 2, seed: 7, hair: { style: "curly", color: "ginger" } };
 const KEY64 = "a".repeat(64);
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 const CAPS = {
-  characters: [{ id: "alien", name: "Classic grey", family: "alien", kit: "alien" }, { id: "agent", name: "D.A.S.H.", family: "dash", kit: null }],
-  characterKits: { alien: { eyes: ["almond", "cyclops"], shell: ["grey", "mint"] } },
+  characters: [{ id: "alien", name: "Classic grey", family: "alien", kit: "alien" }, { id: "agent", name: "D.A.S.H.", family: "dash", kit: null }, { id: "dashDealt", name: "Remix", family: "dash", kit: "dash" }],
+  characterKits: { alien: { eyes: ["almond", "cyclops"], shell: ["grey", "mint"] }, dash: { shell: ["gold", "navy"] } },
 };
 
 /** a service that generates DOC, saves anything as KEY64, and mints the CLI's secret key */
@@ -154,8 +154,12 @@ test("species make saves {character} with the picks; a pick outside the kit is r
     assert.equal(r.code, 0, r.stderr);
     assert.deepEqual(svc.calls.find((c) => c.path === "/avatars").body, { character: { id: "alien", seed: 3, pick: { eyes: "cyclops", shell: "mint" } } });
     assert.equal(r.json.avatar.avatarKey, KEY64);
+    r = await run(ctx, ["species", "make", "dashDealt", "--seed", "4", "--pick", "shell=gold", "--base", svc.url, "--json"]);
+    assert.equal(r.code, 0, r.stderr);
+    assert.deepEqual(svc.calls.findLast((c) => c.path === "/avatars").body, { character: { id: "dashDealt", seed: 4, pick: { headset: "none", shell: "gold" } } }, "a new Remix D.A.S.H. comes without a headset");
     const before = svc.calls.length;
     for (const [args, why] of [
+      [["dashDealt", "--pick", "headset=band"], /no axis "headset"/],
       [["alien", "--pick", "eyes=bogus"], /eyes is one of almond, cyclops/],
       [["alien", "--pick", "horns=big"], /no axis "horns"/],
       [["alien", "--pick", "eyes"], /axis=option/],

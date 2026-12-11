@@ -167,7 +167,10 @@ export async function species(ctx, base, opts, out, [sub, ...rest]) {
     if (!id) throw new CliError("species make needs an id from minimoji species list, e.g. minimoji species make alienGrey");
     const character = characters.find((c) => c.id === id);
     if (!character) throw new CliError(`no species "${id}"; minimoji species list shows the ids`);
-    const pick = parsePicks(opts.pick ?? [], character.kit ? kits[character.kit] : null, id);
+    const picked = parsePicks(opts.pick ?? [], character.kit ? kits[character.kit] : null, id);
+    // a new Remix D.A.S.H. comes without a headset: the service no longer offers the axis
+    // but still deals it from a bare seed, so a new one pins it off (saved heads keep theirs)
+    const pick = id === "dashDealt" ? { headset: "none", ...picked } : picked;
     const seed = optionalInt(opts.seed, "--seed");
     const selection = { id, ...(seed != null ? { seed } : {}), ...(pick ? { pick } : {}) };
     const saved = await keyedCall(ctx, base, opts, "POST", "/avatars", { character: selection });
