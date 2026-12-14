@@ -401,6 +401,36 @@ decision model's runner-ups, `"single"` when the service answered another
 way and `made.doc` is the only head (show it alone). A sure read may offer
 fewer heads than asked. Bake each `head.doc` as any document (section 3).
 
+### The same editor for your own world (`EditorWorld`)
+
+If your app has avatars with their own parts and their own renderer, give them the same editor instead of building a
+second one: the rail of parts, the tiles and the colour dock. Write an `@Observable` class that conforms to
+`EditorWorld`, then show `MinimojiWorldEditorView(world:)`:
+
+```swift
+@MainActor @Observable final class RobotWorld: EditorWorld {
+  var catalog: EditorCatalog?        // EditorCatalog(fields:categories:), from EditorField(path:options:) and EditorCategory
+  var picks: [String: JSONish] = [:] // what is picked now, by field path ("antenna": .s("coil"))
+  var stage: some View { RobotView(model: model) }           // your head, drawn your way
+  func choose(_ value: JSONish, at path: String) -> String? { // apply it, update picks (the ring follows);
+    nil                                                      // or return why it was refused (the head says so)
+  }
+  // optional, with defaults:
+  func isPicked(_ value: JSONish, at path: String) -> Bool? { nil }  // for rows where several are on; nil reads picks
+  func refusal(_ value: JSONish, at path: String) -> String? { nil } // a reason fades the tile and says why
+  func isBusy(category id: String) -> Bool { false }                  // true spins that part's chip
+  func thumbnail(path: String, value: JSONish) async -> CGImage? { nil } // asked once a tile: await the drawing; nil shows words
+  var canShuffle: Bool { true }                                       // "Shuffle avatar" in the menu calls shuffle()
+  func shuffle() { /* change everything at once */ }
+}
+
+MinimojiWorldEditorView(world: robots)   // you save: read your own model when the person taps Save
+```
+
+The editor only picks. Your world keeps its own rules and draws its own head. Undo, compare, saved looks, AI edit,
+the selfie and the moods belong to Minis, so they don't show for a world. Every requirement runs on the main actor.
+Use field paths without dots. `MinimojiEditorView` is unchanged.
+
 ## 6. Cue a gesture
 
 ```swift
