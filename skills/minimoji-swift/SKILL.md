@@ -419,6 +419,8 @@ cue = HeadCue(.forMood("laugh"), generation: cues)       // one of laugh's three
 
 - A cue is a **value**: it fires once per distinct `HeadCue`. Bump
   `generation` to play the same gesture again; nil clears.
+- `HeadCue(.gesture(.dizzy), generation: cues)` makes the eyes circle as the head
+  wobbles, dips and shakes it off in 1.32 seconds. Only an explicit cue plays it.
 - The face never changes. One shot only: chain from `onGestureEnd`.
 - Under Reduce Motion nothing moves and `onGestureEnd` still comes on the
   next frame, so a chain advances. Do not add your own Reduce Motion check.

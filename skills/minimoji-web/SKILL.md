@@ -947,12 +947,14 @@ export function Reacting({ avatar }: { avatar: AvatarInput }) {
   glyphs that small speckle. Vanilla bundle: `mountHeadPerformance(el, { theme: 'dark' })`,
   then `stage.setTheme('light')`.
 - `cue={{ gesture }}` plays one named track over the face as it is (the
-  face never changes): `double-take`, `head-shake`, `sunny-nod`,
+  face never changes): `double-take`, `head-shake`, `dizzy`, `sunny-nod`,
   `knowing-nod`, `ponder-tilt`, `side-eye-hmm`, `lightbulb`, … (the
   engine's authored tracks). `cue={{ mood }}` picks one of that mood's
   three. One shot only: chain the next from `onGestureEnd`, which always
   comes (cancelled when replaced, the next frame under
   `performances={false}`).
+- `cue={{ gesture: 'dizzy' }}` makes the eyes circle as the head wobbles,
+  dips and shakes it off in 1.32 seconds. Only an explicit cue plays it.
 - To time moods, gestures and looks to a script (or play them with no audio
   in a game), see "Directing the line" in § 4: `clip.cues`, the `[nod]`-style
   tags and `playCues`.
