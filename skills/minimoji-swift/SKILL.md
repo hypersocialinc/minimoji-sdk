@@ -749,6 +749,11 @@ struct DashSaysHey: View {
   `timeout:` seconds (10 by default), then ends `.stopped`. Works with
   `audioSession: .leaveAlone` while a mic records (`.playAndRecord`).
   Captions, cues, `pause()` and `onEnd` behave as for any line.
+- **Recorded dialogue with Rhubarb timing.** Decode the recording’s
+  `mouthCues` array as `[SpeechLine.MouthCue]` and use
+  `let timed = try line.withMouthCues(mouthCues)`. The cues start at zero,
+  in seconds, and must cover that take. This preserves captions and acting
+  cues. Live speech and generated speech blend mouth shapes automatically.
 - **Pass your TTS alignment and the lips land on the letters:** `letters:`
   shapes the mouth from the words instead of guessing from the sound, so the
   lips meet on m, b and p and only there, and a vowel never snaps shut.

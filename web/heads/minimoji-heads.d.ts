@@ -4,8 +4,8 @@
 import type { SpeechLine, sampleLine } from './engine/line';
 import type { ClipCache } from './engine/clip';
 
-export { buildLine, validateLine, sampleLine, captionWindow, lineWords, createLinePlayer, applySpeechCue, LINE_VERSION } from './engine/line';
-export type { SpeechLine, LineCue, LineWord, LineCaption, LineAudio, AuthoredCue, CueAt, LookTarget, CueStage } from './engine/line';
+export { buildLine, withMouthCues, validateLine, sampleLine, captionWindow, lineWords, createLinePlayer, applySpeechCue, LINE_VERSION } from './engine/line';
+export type { SpeechLine, MouthCue, LineCue, LineWord, LineCaption, LineAudio, AuthoredCue, CueAt, LookTarget, CueStage } from './engine/line';
 /** directing a head: a cue track with no line (a game's NPC, a party host) on its own clock; `cueStage(life)` plays it on one head's life */
 export { playCues, cueStage, TAG_CUES, LOOK_HOLD } from './engine/line';
 /** a line's captions sized for a speech bubble, one at a time (a presenter deck): sentence-sized, not captionWindow's 4-word phrases */

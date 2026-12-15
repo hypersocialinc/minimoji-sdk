@@ -111,7 +111,13 @@ export function playCues(stage: CueStage & { release?(): void }, cues: LineCue[]
   tick(): boolean; stop(): void; readonly done: Promise<'ended' | 'stopped' | 'failed'>; readonly playing: boolean;
 };
 
+/** Rhubarb JSON mouth cue, in seconds on the recording's clock. */
+export interface MouthCue { start: number; end: number; value: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'X' }
+export function withMouthCues(line: SpeechLine, mouthCues: readonly MouthCue[]): SpeechLine;
+
 export function buildLine(input: {
+  /** Optional timing for the same recording. Takes precedence over letter shapes. */
+  mouthCues?: readonly MouthCue[] | null;
   pcm: Float32Array;
   sampleRate?: number;
   words?: { text: string; start: number; end: number }[] | null;

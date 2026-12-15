@@ -56,6 +56,10 @@ Node 20 or later, no dependencies. Prefer no global install? Run
 
 `@minimoji/react` and `@minimoji/heads` (`web/react`, `web/heads`):
 
+- **19.6.0** keeps the lips shaped through brief pauses and consonants in live and newly generated speech.
+  For recorded dialogue, pass Rhubarb’s `mouthCues` to `say({ audio, mouthCues })` or `buildLine`.
+  Use `withMouthCues(line, mouthCues)` from `@minimoji/react/line` or `@minimoji/heads` to update a saved line
+  while keeping its captions, pitch, level and acting cues. Existing timelines keep their original frames.
 - **19.5.0**: D.A.S.H.'s `errored` is a big bold red x x that glitches, and a new `agentState: 'unreachable'`
   (the agent's machine cannot be reached): the same x x in amber, calm, the head tilting slowly over waiting's `…`.
   Any other head shows x eyes and a thought bubble with amber dots. No re-bake: every bake 19 D.A.S.H. shows both.

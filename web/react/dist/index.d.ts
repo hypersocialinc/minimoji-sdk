@@ -828,7 +828,7 @@ export interface LinePlayerApi extends LineState {
 export function useLine(opts?: {
   onCue?: (cue: LineCue, quiet: boolean) => void;
   onEnd?: (generation: number, reason: LineEndReason, error?: Error) => void;
-  /** TALK FROM A RECORDING: your publishable key and the service origin. A clip with no words or transcript (or one saying
+  /** TALK FROM A RECORDING: your publishable key and the service origin. A clip with no words, transcript, captions or mouth timing (or one saying
    *  `transcribe: true`) is sent to Minimoji's POST /lines first and plays with captions and word cues. The audio goes to
    *  Minimoji and ElevenLabs for transcription and is not stored */
   transcribe?: ClipTranscriber | null;

@@ -238,7 +238,7 @@ export function DashSaysHey() {
 }
 ```
 
-- **The clip** is `{ audio, transcript?, words?, letters?, alignment?, captions?, mood?, cues?, transcribe? }`.
+- **The clip** is `{ audio, transcript?, words?, letters?, alignment?, mouthCues?, captions?, mood?, cues?, transcribe? }`.
   `audio` can be a URL, a `Blob` (a TTS response), an `ArrayBuffer` or an
   `AudioBuffer`. `words` (`[{ text, start, end }]` in seconds, from your TTS
   provider's timestamps) give phrase captions and word cues, such as a nod on
@@ -246,6 +246,11 @@ export function DashSaysHey() {
   one caption over the voiced part. With none of these there are no
   captions. Clips are cached by URL (or by the `Blob` or buffer object)
   together with their words and letters, keeping the last 8.
+- **Recorded dialogue with Rhubarb timing.** Pass the JSON array for that
+  take as `say({ audio, mouthCues, transcript })`. For an existing timeline,
+  use `withMouthCues(line, mouthCues)` from `@minimoji/react/line`. Only the
+  mouth changes. Cues use seconds from zero and must cover the recording.
+  Live speech and generated speech blend mouth shapes automatically.
 - **Pass your TTS alignment and the lips land on the letters.** A provider's
   per-character timestamps shape the mouth from the words instead of guessing
   from the sound: the lips meet on m, b and p and only there, and a vowel
@@ -354,8 +359,8 @@ export function DashSaysHey() {
   }
   ```
 
-  With `transcribe` on the hook, a clip with no `words`, `transcript` or
-  `captions` is transcribed even without `transcribe: true`, and if that
+  With `transcribe` on the hook, a clip without `words`, `letters`, `alignment`,
+  `mouthCues`, `transcript` or `captions` is transcribed even without `transcribe: true`, and if that
   fails (over 30 s, offline, the key's 200 a day spent) it plays as the plain
   waveform line with a console warning. With `transcribe: true` a failure
   ends the say `onEnd(…, 'failed', error)` with the service's words.

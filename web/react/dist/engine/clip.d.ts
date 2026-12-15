@@ -1,8 +1,10 @@
 // Types for @minimoji/engine/clip — a plain audio clip → a line (fetch, decode, buildLine, cache).
-import type { AuthoredCue, LineAudio, LineCaption, LineLetter, LineWord, ProviderAlignment, SpeechLine } from './line.js';
+import type { AuthoredCue, LineAudio, LineCaption, LineLetter, LineWord, MouthCue, ProviderAlignment, SpeechLine } from './line.js';
 
 /** a plain clip: the audio, and whatever the host knows about its words */
 export interface SpeechClip {
+  /** Optional Rhubarb mouthCues for this recording, in seconds. */
+  mouthCues?: readonly MouthCue[] | null;
   /** a URL (fetched), a Blob or bytes (decoded with Web Audio), or an AudioBuffer (its own samples) */
   audio: string | Blob | ArrayBuffer | ArrayBufferView | AudioBuffer;
   /** the line's text: one caption across the voiced part (no timed words) */
@@ -24,7 +26,7 @@ export interface SpeechClip {
    *  or on a word (`{ word: 7 }`, `{ word: 'card', nth? }`); a word the line does not say fails the clip */
   cues?: AuthoredCue[] | null;
   /** a recording with no words: `true` (or `{ key, service }`, or unset when the cache holds a transcriber and the clip
-   *  has no words, transcript or captions) sends the decoded audio to Minimoji's POST /lines, whose timed words give the
+   *  has no words, letters, mouth cues, transcript or captions) sends the decoded audio to Minimoji's POST /lines, whose timed words give the
    *  line its captions and word cues; `false` never sends it. An asked-for transcription that fails fails the clip; one
    *  chosen because the clip had no words falls back to the plain line. The audio goes to Minimoji and ElevenLabs, not stored */
   transcribe?: boolean | ClipTranscriber | null;
@@ -76,7 +78,7 @@ export function createClipCache(opts?: {
   decode?: (bytes: ArrayBuffer | ArrayBufferView, sampleRate: number) => Promise<{ pcm: Float32Array; sampleRate: number }>;
   /** seconds before a clip that has not loaded and built fails (30) */
   timeout?: number;
-  build?: (input: { pcm: Float32Array; sampleRate: number; words: LineWord[] | null; letters: LineLetter[] | null; transcript: string | null; mood: string | null; captions: LineCaption[] | null }) => SpeechLine | Promise<SpeechLine>;
+  build?: (input: { pcm: Float32Array; sampleRate: number; mouthCues?: readonly MouthCue[]; words: LineWord[] | null; letters: LineLetter[] | null; transcript: string | null; mood: string | null; captions: LineCaption[] | null }) => SpeechLine | Promise<SpeechLine>;
 }): ClipCache;
 export function clipSource(audio: SpeechClip['audio']): { src: string; revoke(): void } | null;
 export function audioBufferMedia(buffer: AudioBuffer, context: AudioContext): LineAudio & { readonly paused: boolean };
