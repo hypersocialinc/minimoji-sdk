@@ -1,5 +1,5 @@
 import type { CharacterSelection } from './engine/characters';
-import type { SpeechLine, LineCue, LineAudio } from './engine/line';
+import type { ActingLevel, LineActing, SpeechLine, LineCue, LineAudio } from './engine/line';
 import type { SpeechClip, ClipCache, ClipTranscriber, TextClip, ClipSynthesizer } from './engine/clip';
 import type * as React from 'react';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
@@ -71,7 +71,7 @@ export interface PerformanceSnapshot {
   mouth?: { open: number; width: number; round: number; energy?: number; bliss?: number; pitch?: number | null } | null;
   /** the host's ABSOLUTE musical beat: it replaces the listening nod's clock for the frame */
   beat?: number | null;
-  /** bump on a seek, a restart or a pad switch: the nod eases back in */
+  /** bump on a seek, a restart or a pad switch: the nod eases back in, and the head opens at `acting` rather than easing to it */
   generation?: number;
   /** an event sequence: the head blinks once when the number changes */
   blink?: number;
@@ -80,6 +80,10 @@ export interface PerformanceSnapshot {
   drop?: number;
   /** how loud the host's real audio is, 0..1: it drives the sound arcs directly (the jaw stays `mouth`'s); null leaves them to the mouth */
   voiceLevel?: number | null;
+  /** how big the head moves this frame: 'calm', 'natural' (the default) or 'big'. `useLine` sets it from a say's `acting` */
+  acting?: ActingLevel;
+  /** whether the face now shown came from a cue under 'calm' (its change pops no stickers), when that is not what `acting` says */
+  calmFace?: boolean;
 }
 /** what a talking head wears beside its mouth: the jaw alone (the default), or optional sound arcs / speech lines */
 export type TalkStyle = 'arcs' | 'lines' | 'mouth';
@@ -271,6 +275,12 @@ export interface FaceApi {
   setVoiceLevel(level: number | null): void;
   /** a small head (below 48 pt): thicker rings, two at most */
   setCompact(on: boolean): void;
+  /** how big the head acts from now on; it eases in. The mouth, the mood and the gaze's targets are the same at every level.
+   *  A line with an `acting` of its own takes over and hands back 'natural' */
+  setActing(level: ActingLevel): void;
+  acting(): ActingLevel;
+  /** the level now, at once: what a performance source does when its `generation` changes */
+  settleActing(): void;
   update(t: number, dt: number): HeadOffsets;
   face(): GlossFace;
   /** one message drives the runtime: `talking: true` talks until told to stop */
@@ -765,7 +775,7 @@ export const HAIR_COLORS: readonly HairColorSwatch[];
 export const HAIR_IDS: readonly HairColor[];
 
 // ---- SAYING A LINE (src/line.js, src/MinimojiCaptions.js; the format: docs/speech-line-format.md) ----
-export type { SpeechLine, LineCue, LineLetter, ProviderAlignment, AuthoredCue, CueAt, LookTarget, CueStage } from './engine/line';
+export type { SpeechLine, LineCue, LineLetter, ProviderAlignment, AuthoredCue, CueAt, LookTarget, CueStage, ActingLevel, ActingCue, LineActing } from './engine/line';
 /** directing a head: a cue track with no line (a game's NPC, a party host), on its own clock; `cueStage(head.life)` plays it on a head
  *  (give that <MinimojiHead> `look="manual"`) */
 export { playCues, cueStage, TAG_CUES, LOOK_HOLD } from './engine/line';
@@ -809,14 +819,15 @@ export interface LineState {
 }
 export interface LinePlayerApi extends LineState {
   /** start a line, cutting any before it (the newest say wins). Call it in the click: play() runs inside the gesture.
-   *  Returns the line's generation */
-  say(line: SpeechLine, opts?: { audio?: LineAudioInput }): number | null;
+   *  `acting` ('calm' | 'natural' | 'big') and `actingTrack` (`[{ at: 1.2, acting: 'big' }]`, seconds on the recording) direct how
+   *  big the head moves, for this say only; the line itself is unchanged. Returns the line's generation */
+  say(line: SpeechLine, opts?: { audio?: LineAudioInput } & LineActing): number | null;
   /** SAY PLAIN AUDIO: the clip is fetched, decoded and built into a line here (cached), then played. A clip not yet
    *  prepared starts when it is built; a failure never throws: it ends 'failed' with the error. Returns its generation */
-  say(clip: SpeechClip): number | null;
+  say(clip: SpeechClip, opts?: LineActing): number | null;
   /** SAY A LINE FROM TEXT: `{ text, voice, mood? }` is spoken by Minimoji's POST /lines/say (useLine's `synthesize`, or the
    *  clip's own), then its audio plays with the letters the voice was timed on. Returns its generation */
-  say(clip: TextClip): number | null;
+  say(clip: TextClip, opts?: LineActing): number | null;
   /** fetch, decode and build a clip (or speak a text clip) ahead of time, so a later say starts at once (rejects on a failure) */
   prepare(clip: SpeechClip | TextClip): Promise<SpeechLine>;
   stop(): void;

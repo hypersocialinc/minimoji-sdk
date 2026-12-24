@@ -282,6 +282,13 @@ export function DashSaysHey() {
 
   Spread letters are an estimate (the lips still meet inside the right
   word); a provider's characters, or the service's alignment, are exact.
+- **How big it acts.** Any `say` takes `acting` and an `actingTrack`:
+  `line.say(clip, { acting: 'calm', actingTrack: [{ at: 1.2, acting: 'big' }] })`.
+  `calm` is smaller nods and tilts and no stickers, for a quiet update; `big`
+  is larger, for a launch; the track changes it at a time (seconds) on the
+  recording. It is that say's alone (the next is `natural`), and the mouth,
+  captions and cues are the same at every level. In the vanilla bundle, put
+  the two on the selection: `voice.select({ timeline, audio, duration, acting: 'big' })`.
 - **No audio, only words? Say the text.** Give `useLine` a `synthesize`
   (your publishable key and the service) and say `{ text, voice }`: Minimoji's
   `POST /lines/say` speaks it on its own ElevenLabs voice and answers the

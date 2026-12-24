@@ -124,7 +124,8 @@ export interface HeadPerformanceStage {
   /** a look cue on the stage: the eyes on `{ x, y }` (-1..1), aside ('away') or back to the viewer (null) for `hold` seconds; `id` picks a tile */
   look(target: { x: number; y: number } | 'away' | null, hold: number, id?: string): void;
   /** a face set quietly; `id` picks a tile. A change to a mood with stickers pops them (`bursts`), unless `catchUp`:
-   *  the face held where a line jumped to (a seek, a stall), put back without its stickers */
+   *  the face held where a line jumped to (a seek, a stall), or set under a calm line, without its stickers. A strong cue
+   *  under calm reaches `emote(mood, id, at, still)` with `still` true: a stage of your own should forward it */
   setMood(mood: string, id?: string, catchUp?: boolean): void;
   /** change a head with the whirl: the old head spins (two turns, stretched), the new one comes out of the last half
    *  turn and stops on a spring. The old head stays until the new one is built (its sculpted parts in). Resolves when
@@ -246,7 +247,8 @@ export function createVoicedPerformance(options: {
   readonly timebase: 'media' | 'clock';
   pause(): void;
   stop(): void;
-  /** load a line (held on a stepped stage's clock until it has landed, so `clock.ready` waits for it) */
+  /** load a line (held on a stepped stage's clock until it has landed, so `clock.ready` waits for it). `acting` ('calm' | 'natural' | 'big')
+   *  and `actingTrack` (`[{ at, acting }]`) on the selection direct how big the head moves for it */
   select(next: unknown): Promise<void>;
   prepare(next: unknown): Promise<SpeechLine>;
   /** point the voice at a stepped stage's clock and drive: for a `stage` of your own (it still gets the calls) or a

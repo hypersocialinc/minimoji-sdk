@@ -846,6 +846,12 @@ struct DashSaysHey: View {
 - **Audio session `.ambient` by default**: it mixes, respects the silent
   switch, and never ducks or interrupts the person's own audio.
   `MinimojiLinePlayer(audioSession: .leaveAlone)` keeps your session.
+- **How big it acts**: `host.say(line, audio: url, acting: .calm, actingTrack: [.init(at: 1.2, acting: .big)])`
+  (also on `say(audioFile:)`, `say(pcm:)` and `speak`). `.calm` is smaller
+  nods and tilts and no stickers, for a quiet update; `.big` is larger, for a
+  launch; the track changes it at a time on the recording. It is that say's
+  alone (the next is `.natural`), and the mouth, captions and cues are the
+  same at every level. A track alone still needs `acting:` (pass `.natural`).
 - **Captions** (`MinimojiCaptions(player:)` observes the player itself):
   phrases by default — at most four words, broken after punctuation, the
   word being said lit and staying lit through the pause after it; the first

@@ -94,10 +94,25 @@ export function lookPoint(target: LookTarget, side?: 1 | -1): { x: number; y: nu
 export function createLookHold(lookAt?: (x: number | null, y?: number) => void): {
   look(target: LookTarget, hold?: number): void; tick(dt: number): void; release(): void; readonly current: { x: number; y: number } | null;
 };
-/** the stage interface a cue plays on */
+/** how big a head moves while it says a line */
+export type ActingLevel = 'calm' | 'natural' | 'big';
+export const ACTING_LEVELS: readonly ActingLevel[];
+/** a change of level at `at` seconds into the recording */
+export interface ActingCue { at: number; acting: ActingLevel }
+/** playback direction beside a line, never stored in it: the level it starts on ('natural') and changes on the recording's
+ *  clock. A change at a time wins from that time, the last one declared wins a tie, an invalid time is ignored and an
+ *  unknown level is natural */
+export interface LineActing { acting?: ActingLevel; actingTrack?: readonly ActingCue[] }
+/** a level as given → a known one ('natural' for anything else) */
+export function actingLevel(level: unknown): ActingLevel;
+export interface ActingDirection { acting: ActingLevel; changes: ActingCue[] }
+export function actingDirection(acting?: unknown, track?: unknown): ActingDirection;
+/** the level at `time` */
+export function actingAt(direction: ActingDirection, time: number): ActingLevel;
+/** the stage interface a cue plays on. `still` is true for a cue that lands under 'calm': no stickers with it */
 export interface CueStage {
-  setMood(mood: string, id?: unknown): void;
-  emote(mood: string, id?: unknown, at?: number): void;
+  setMood(mood: string, id?: unknown, still?: boolean): void;
+  emote(mood: string, id?: unknown, at?: number, still?: boolean): void;
   gesture?(gesture: string, id?: unknown): void;
   brow?(brow: 'up' | 'down', k: number, id?: unknown): void;
   look?(target: { x: number; y: number } | 'away' | null, hold: number, id?: unknown): void;
@@ -138,20 +153,22 @@ export function sampleLine(line: SpeechLine, time: number): LineSample;
 export function sentenceCaptions(words: LineWord[]): LineCaption[];
 export function lineWords(line: SpeechLine): (LineWord & { estimated?: true })[];
 export function captionWindow(line: SpeechLine, time: number, opts?: { style?: CaptionStyle; reduceMotion?: boolean; maxWords?: number; maxChars?: number; words?: LineWord[] }): CaptionWindow;
-export function applySpeechCue(stage: CueStage, cue: LineCue, id?: unknown, quiet?: boolean): void;
+export function applySpeechCue(stage: CueStage, cue: LineCue, id?: unknown, quiet?: boolean, acting?: ActingLevel): void;
 
 /** something with an audio clock: an HTMLAudioElement fits */
 export interface LineAudio { currentTime: number; ended?: boolean; play(): Promise<void> | void; pause(): void }
-export interface LineTick { generation: number; time: number; sample: LineSample; silent: boolean }
+/** `take` changes with each line and each jump: hand it to a head as its snapshot's `generation` */
+export interface LineTick { generation: number; time: number; delta: number; jumped: boolean; sample: LineSample; silent: boolean; acting: ActingLevel; take: number }
 export interface LinePlayer {
-  say(line: SpeechLine, opts?: { audio?: LineAudio | null }): number;
+  say(line: SpeechLine, opts?: { audio?: LineAudio | null } & LineActing): number;
   stop(): void;
   readonly generation: number | null;
   readonly silent: boolean;
   tick(): LineTick | null;
 }
 export function createLinePlayer(opts?: {
-  onCue?(cue: LineCue, quiet: boolean): void;
+  onCue?(cue: LineCue, quiet: boolean, acting: ActingLevel): void;
+  onJump?(time: number, face: LineCue | null, acting: ActingLevel): void;
   onEnd?(generation: number, reason: 'ended' | 'stopped'): void;
   now?(): number;
 }): LinePlayer;
