@@ -541,6 +541,17 @@ guard let pick = try? await service.pickExpression(for: text, mode: .balanced, g
 - **Words go to the service; audio never does.** Send text (a status, a
   transcript you made on the device), not recordings.
 
+For a talking line, opt into a starting level with `.auto`, `.fixed(.calm)`
+or inclusive `.adaptive` bounds. The SDK applies your policy even if the
+service predates acting. Omit it to leave `pick.acting` nil. Give explicit
+direction priority and pass the existing track through unchanged.
+
+```swift
+let pick = try await service.pickExpression(for: text, mode: .balanced, gesture: true,
+                                             acting: .adaptive(min: .calm, max: .natural))
+host.say(line, audio: url, acting: authoredLevel ?? pick.acting ?? .natural, actingTrack: track)
+```
+
 ## 8. Live speech (`MinimojiLive`)
 
 For a call with no transcript, `LiveVisemes` guesses a mouth shape from the

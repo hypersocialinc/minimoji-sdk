@@ -97,6 +97,12 @@ export function createLookHold(lookAt?: (x: number | null, y?: number) => void):
 /** how big a head moves while it says a line */
 export type ActingLevel = 'calm' | 'natural' | 'big';
 export const ACTING_LEVELS: readonly ActingLevel[];
+/** Optional acting field for POST /expressions/pick, independent of the face picker mode. */
+export type PickActing = { mode: 'auto' } | { mode: 'fixed'; level: ActingLevel }
+  | { mode: 'adaptive'; min: ActingLevel; max: ActingLevel };
+export function isPickActing(policy: unknown): policy is PickActing;
+/** Apply the app's policy to a pick's acting field, including a missing or unknown level from another service version. */
+export function resolvePickActing(policy: PickActing, suggestion?: unknown): ActingLevel;
 /** a change of level at `at` seconds into the recording */
 export interface ActingCue { at: number; acting: ActingLevel }
 /** playback direction beside a line, never stored in it: the level it starts on ('natural') and changes on the recording's

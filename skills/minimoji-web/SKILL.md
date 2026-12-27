@@ -984,6 +984,32 @@ export function Reacting({ avatar }: { avatar: AvatarInput }) {
   `{ text, gesture: true }` answers `expression` (null: keep the face) and
   a `gesture`. Ask on a typing pause, never per keystroke.
 
+For a talking line, ask for `acting` alongside the mood. Use `{ mode: 'auto' }`
+to follow the words, `{ mode: 'fixed', level: 'calm' }` for app direction,
+or set inclusive limits as below. The helper applies the same limits to an
+older reply without a level. Keep the current face on a null pick. Pass
+any explicit line direction first and leave authored track changes intact.
+
+```tsx
+import { resolvePickActing, type PickActing, type LinePlayer, type SpeechLine,
+  type LineAudio, type LineActing } from '@minimoji/react/line';
+
+export async function sayWithPick(player: LinePlayer, line: SpeechLine, audio: LineAudio,
+  service: string, publishableKey: string, text: string, authored: LineActing = {}) {
+  const acting: PickActing = { mode: 'adaptive', min: 'calm', max: 'natural' };
+  const response = await fetch(service + '/expressions/pick', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + publishableKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, mode: 'balanced', gesture: true, acting }),
+  });
+  if (!response.ok) throw new Error('Expression pick failed');
+  const pick = await response.json();
+  player.say(line, { audio, acting: authored.acting ?? resolvePickActing(acting, pick.acting),
+    actingTrack: authored.actingTrack });
+  return pick;
+}
+```
+
 ### Poke and drag
 
 ```tsx
