@@ -56,6 +56,7 @@ Node 20 or later, no dependencies. Prefer no global install? Run
 
 `@minimoji/react` and `@minimoji/heads` (`web/react`, `web/heads`):
 
+- **19.7.0** adds Paperlings: flat, light heads for apps with many agents, in `@minimoji/react/paperlings`.
 - **19.6.0** keeps the lips shaped through brief pauses and consonants in live and newly generated speech.
   For recorded dialogue, pass Rhubarb’s `mouthCues` to `say({ audio, mouthCues })` or `buildLine`.
   Use `withMouthCues(line, mouthCues)` from `@minimoji/react/line` or `@minimoji/heads` to update a saved line
