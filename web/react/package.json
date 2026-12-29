@@ -27,9 +27,9 @@
       "types": "./dist/bursts.d.ts",
       "default": "./dist/bursts.js"
     },
-    "./light": {
-      "types": "./dist/light.d.ts",
-      "default": "./dist/light.js"
+    "./paperlings": {
+      "types": "./dist/paperlings.d.ts",
+      "default": "./dist/paperlings.js"
     },
     "./emote-bursts/*": "./emote-bursts/*",
     "./package.json": "./package.json"

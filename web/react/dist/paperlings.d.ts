@@ -1,4 +1,4 @@
-// @minimoji/react/light: flat SVG heads for the places a 3D one is too much (a chat list, a sidebar, a header). An app
+// @minimoji/react/paperlings: flat SVG heads for the places a 3D one is too much (a chat list, a sidebar, a header). An app
 // that imports only this subpath never loads three.js
 import type { CSSProperties, ReactNode } from 'react';
 import type { AgentState, GlossFace, MinimojiHeadProps, PerformanceInput } from './index.js';
@@ -7,35 +7,49 @@ export { useLine } from './index.js';
 export type { AgentState, GlossFace, LinePlayerApi, PerformanceInput } from './index.js';
 
 /** the fifteen jobs */
-export type LightJobShape = 'crown' | 'pad' | 'palette' | 'computer' | 'bug' | 'glasses' | 'flask' | 'pencil' | 'bars' | 'book' | 'bulb' | 'shield' | 'rocket' | 'bubble' | 'sprout';
+export type PaperlingJobShape = 'crown' | 'pad' | 'palette' | 'computer' | 'bug' | 'glasses' | 'flask' | 'pencil' | 'bars' | 'book' | 'bulb' | 'shield' | 'rocket' | 'bubble' | 'sprout';
 /** the other characters; `dash` is D.A.S.H., the mascot */
-export type LightCharacterShape = 'dash' | 'toast' | 'cat' | 'ember' | 'cloud' | 'dome' | 'daisy' | 'ghost' | 'crate' | 'star' | 'shroom' | 'drop' | 'bear' | 'bunny'
+export type PaperlingCharacterShape = 'dash' | 'toast' | 'cat' | 'ember' | 'cloud' | 'dome' | 'daisy' | 'ghost' | 'crate' | 'star' | 'shroom' | 'drop' | 'bear' | 'bunny'
   | 'frog' | 'heart' | 'cactus' | 'folder' | 'mug' | 'peak' | 'planet' | 'cell';
-export type LightShape = LightJobShape | LightCharacterShape;
-export type LightColor = 'coral' | 'amber' | 'lemon' | 'lime' | 'green' | 'teal' | 'sky' | 'blue' | 'violet' | 'pink' | 'cocoa' | 'slate';
-export type LightEyes = 'pill' | 'dot';
-export interface LightLook {
-  shape: LightShape;
+export type PaperlingShape = PaperlingJobShape | PaperlingCharacterShape;
+export type PaperlingColor = 'coral' | 'amber' | 'lemon' | 'lime' | 'green' | 'teal' | 'sky' | 'blue' | 'violet' | 'pink' | 'cocoa' | 'slate';
+export type PaperlingEyes = 'pill' | 'dot';
+export interface PaperlingLook {
+  shape: PaperlingShape;
   /** one of the twelve names, or any `#rgb` / `#rrggbb`: every shade of the head is made from it. Default: the shape's own */
-  color?: LightColor | `#${string}`;
+  color?: PaperlingColor | `#${string}`;
   /** 'bright' (the default) or 'soft', a pale body */
   tone?: 'bright' | 'soft';
-  eyes?: LightEyes;
+  eyes?: PaperlingEyes;
 }
+/** A PAPERLING, the document to store: what `POST /avatars` saves and `GET /avatars/<key>.json` answers. Make one with
+ *  `paperlingAvatar`. A mood, a state and a size are never in it */
+export interface PaperlingAvatar {
+  world: 'paperlings';
+  v: 1;
+  shape: PaperlingShape;
+  color: `#${string}`;
+  tone: 'bright' | 'soft';
+  eyes: PaperlingEyes;
+}
+/** a look → the avatar to store, whole, its colour as `#rrggbb`: `paperlingAvatar(dealPaperling(agent.name))`, `paperlingAvatar({ shape: 'cat' })` */
+export function paperlingAvatar(look: PaperlingLook | PaperlingAvatar): PaperlingAvatar;
 /** every shape: its name ("Reviewer", "Toast"), whether it is a job, and the colour and eyes it comes in */
-export const LIGHT_SHAPES: Readonly<Record<LightShape, Readonly<{ name: string; job: boolean; color: `#${string}`; eyes: LightEyes }>>>;
+export const PAPERLING_SHAPES: Readonly<Record<PaperlingShape, Readonly<{ name: string; job: boolean; color: `#${string}`; eyes: PaperlingEyes }>>>;
 /** the twelve named colours, `#rrggbb` */
-export const LIGHT_COLORS: Readonly<Record<LightColor, `#${string}`>>;
+export const PAPERLING_COLORS: Readonly<Record<PaperlingColor, `#${string}`>>;
 /** the look a name is dealt: the same one every time. A job word in it picks that job's shape ("Brand Designer" is the palette) */
-export function dealLight(name: string): { shape: LightShape; color: LightColor; eyes: LightEyes };
+export function dealPaperling(name: string): { shape: PaperlingShape; color: PaperlingColor; eyes: PaperlingEyes };
 
-/** `<MinimojiHead>`'s states, and one of the light heads' own: 'stopped', an agent the person paused (flat eyes, completely still) */
-export type LightState = AgentState | 'stopped';
+/** `<MinimojiHead>`'s states, and one of the Paperlings' own: 'stopped', an agent the person paused (flat eyes, completely still) */
+export type PaperlingState = AgentState | 'stopped';
 
-export interface MinimojiLightProps {
-  /** what the head looks like. Without one it wears the look its `name` is dealt */
-  look?: LightLook | null;
-  /** the agent's name, for `dealLight`. It is not read out: that is `label` */
+export interface MinimojiPaperlingProps {
+  /** a stored Paperling. It wins over `look` */
+  avatar?: PaperlingAvatar | null;
+  /** what the head looks like. Without one, or an `avatar`, it wears the look its `name` is dealt */
+  look?: PaperlingLook | null;
+  /** the agent's name, for `dealPaperling`. It is not read out: that is `label` */
   name?: string;
   /** css px, 48 by default. At 32 and under a head is in small mode (`detail`, `marks`); teeth and a tongue show over 40, but on D.A.S.H.'s screen */
   size?: number;
@@ -45,7 +59,9 @@ export interface MinimojiLightProps {
   expression?: GlossFace;
   /** as `<MinimojiHead>`'s, worn over `expression` with a small sign in the state's colour. The sign is ringed in the CSS
    *  variable `--minimoji-ground`: set it to the colour behind the head */
-  agentState?: LightState | null;
+  agentState?: PaperlingState | null;
+  /** as `<MinimojiHead>`'s: seconds to talk (< 60) with no line behind it; `true`, or a larger changing number, is 2 s. A line playing has the mouth */
+  talking?: number | boolean;
   /** how much face. 'full': the eyes, and a mouth to talk or for a feeling (a calm face has none). 'eyes': bigger eyes, a
    *  calmer head (no bounce or sway, a hop every 4 s for needsYou; Ember's flame and Boo's hem still move), and a mouth only while it talks. 'none': no face. Default: 'eyes' at 32 px and under, 'full' above */
   detail?: 'full' | 'eyes' | 'none';
@@ -78,4 +94,4 @@ export interface MinimojiLightProps {
 }
 /** A FLAT HEAD: SVG, drawn on the server too, no stage and no anchor. All of a page's share one animation frame; one that
  *  is off screen or at rest asks for none. Reduced motion keeps the faces, states and the talking mouth, and stops the rest */
-export function MinimojiLight(props: MinimojiLightProps): ReactNode;
+export function MinimojiPaperling(props: MinimojiPaperlingProps): ReactNode;

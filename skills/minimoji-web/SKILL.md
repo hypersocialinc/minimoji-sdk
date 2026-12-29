@@ -1123,6 +1123,67 @@ the Swift Kit's `MinimojiBody`, or ask Minimoji.
   the head: set them once, not per frame. `emotes` is live (no rebuild). A changed `avatar` whirls the new head in.
 - One voice at a time: stop the other heads' audio when one starts.
 
+### Paperlings: a flat head for each of many agents
+
+**Paperlings** are a world of their own: flat heads drawn as SVG, readable at
+16 px, with no stage and no three.js. An avatar is a small document you store.
+`@minimoji/react/paperlings` lists the characters, makes the document and draws it.
+
+```tsx
+'use client';
+import { MinimojiPaperling, PAPERLING_SHAPES, dealPaperling, paperlingAvatar, type PaperlingAvatar, type PaperlingShape, type PaperlingState } from '@minimoji/react/paperlings';
+
+// 1. the world's characters, for a picker: { id, name, job, color, eyes }
+export const characters = (Object.keys(PAPERLING_SHAPES) as PaperlingShape[]).map(id => ({ id, ...PAPERLING_SHAPES[id] }));
+
+// 2. an avatar: the one a name is always dealt ("Reviewer" gets the glasses), or one that was picked
+export const forAgent = (name: string) => paperlingAvatar(dealPaperling(name));
+export const picked = (shape: PaperlingShape) => paperlingAvatar({ shape, color: 'teal' });
+
+// 3. save it, through your own server (below), for its key. The same avatar always gets the same key
+export async function save(doc: PaperlingAvatar): Promise<string> {
+  const res = await fetch('/api/avatars', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ doc }) });
+  if (!res.ok) throw new Error((await res.json()).error);
+  return (await res.json()).avatarKey;
+}
+
+// 4. anywhere, with no key: read it back
+export async function load(service: string, avatarKey: string): Promise<PaperlingAvatar> {
+  const res = await fetch(`${service}/avatars/${avatarKey}.json`);
+  if (!res.ok) throw new Error((await res.json()).error);
+  return res.json();
+}
+
+// 5. draw it
+export const AgentRow = ({ avatar, state }: { avatar: PaperlingAvatar; state: PaperlingState | null }) =>
+  <MinimojiPaperling avatar={avatar} agentState={state} size={24} />;
+```
+
+The server's half holds the secret key, so it is a file of its own:
+
+```ts
+// app/api/avatars/route.ts. Check here that the caller is signed in to your app: it spends your key.
+// `minimoji init` writes the service's variable. MINIMOJI_SECRET_KEY you add yourself: a mk_sec_… key, never NEXT_PUBLIC_
+export async function POST(request: Request) {
+  const { doc } = await request.json();
+  const res = await fetch(`${process.env.NEXT_PUBLIC_MINIMOJI_SERVICE_URL}/avatars`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.MINIMOJI_SECRET_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ doc }),
+  });
+  return Response.json(await res.json(), { status: res.status });
+}
+```
+
+- In Next.js everything in `@minimoji/react/paperlings` is client code: a server
+  file can `import type` from it and render `<MinimojiPaperling>`, but calling
+  `paperlingAvatar` or `dealPaperling` there throws. Make the document in the client.
+- Store the document or its key. Never store the mood, the state or the size:
+  they are props.
+- A Paperling has no 3D file and no picture: its `.glb` and `.png` answer 409.
+- `GET /capabilities` lists `paperlings` in `worlds` on a server that can save one.
+- `<MinimojiHead>` does not draw one, and `<MinimojiPaperling>` draws nothing else.
+
 ### Status heads in an app's chrome (`rest`)
 
 A crew rail, pane pills, a sidebar of agents: small heads that sit open all
