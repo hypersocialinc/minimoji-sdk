@@ -1,0 +1,81 @@
+// @minimoji/react/light: flat SVG heads for the places a 3D one is too much (a chat list, a sidebar, a header). An app
+// that imports only this subpath never loads three.js
+import type { CSSProperties, ReactNode } from 'react';
+import type { AgentState, GlossFace, MinimojiHeadProps, PerformanceInput } from './index.js';
+
+export { useLine } from './index.js';
+export type { AgentState, GlossFace, LinePlayerApi, PerformanceInput } from './index.js';
+
+/** the fifteen jobs */
+export type LightJobShape = 'crown' | 'pad' | 'palette' | 'computer' | 'bug' | 'glasses' | 'flask' | 'pencil' | 'bars' | 'book' | 'bulb' | 'shield' | 'rocket' | 'bubble' | 'sprout';
+/** the other characters; `dash` is D.A.S.H., the mascot */
+export type LightCharacterShape = 'dash' | 'toast' | 'cat' | 'ember' | 'cloud' | 'dome' | 'daisy' | 'ghost' | 'crate' | 'star' | 'shroom' | 'drop' | 'bear' | 'bunny'
+  | 'frog' | 'heart' | 'cactus' | 'folder' | 'mug' | 'peak' | 'planet' | 'cell';
+export type LightShape = LightJobShape | LightCharacterShape;
+export type LightColor = 'coral' | 'amber' | 'lemon' | 'lime' | 'green' | 'teal' | 'sky' | 'blue' | 'violet' | 'pink' | 'cocoa' | 'slate';
+export type LightEyes = 'pill' | 'dot';
+export interface LightLook {
+  shape: LightShape;
+  /** one of the twelve names, or any `#rgb` / `#rrggbb`: every shade of the head is made from it. Default: the shape's own */
+  color?: LightColor | `#${string}`;
+  /** 'bright' (the default) or 'soft', a pale body */
+  tone?: 'bright' | 'soft';
+  eyes?: LightEyes;
+}
+/** every shape: its name ("Reviewer", "Toast"), whether it is a job, and the colour and eyes it comes in */
+export const LIGHT_SHAPES: Readonly<Record<LightShape, Readonly<{ name: string; job: boolean; color: `#${string}`; eyes: LightEyes }>>>;
+/** the twelve named colours, `#rrggbb` */
+export const LIGHT_COLORS: Readonly<Record<LightColor, `#${string}`>>;
+/** the look a name is dealt: the same one every time. A job word in it picks that job's shape ("Brand Designer" is the palette) */
+export function dealLight(name: string): { shape: LightShape; color: LightColor; eyes: LightEyes };
+
+/** `<MinimojiHead>`'s states, and one of the light heads' own: 'stopped', an agent the person paused (flat eyes, completely still) */
+export type LightState = AgentState | 'stopped';
+
+export interface MinimojiLightProps {
+  /** what the head looks like. Without one it wears the look its `name` is dealt */
+  look?: LightLook | null;
+  /** the agent's name, for `dealLight`. It is not read out: that is `label` */
+  name?: string;
+  /** css px, 48 by default. At 32 and under a head is in small mode (`detail`, `marks`); teeth and a tongue show over 40, but on D.A.S.H.'s screen */
+  size?: number;
+  /** what a screen reader calls it. Without one the head is hidden from screen readers (its name is usually beside it) */
+  label?: string;
+  /** as `<MinimojiHead>`'s: a change plays one of the mood's own performances, the first one does not */
+  expression?: GlossFace;
+  /** as `<MinimojiHead>`'s, worn over `expression` with a small sign in the state's colour. The sign is ringed in the CSS
+   *  variable `--minimoji-ground`: set it to the colour behind the head */
+  agentState?: LightState | null;
+  /** how much face. 'full': the eyes, and a mouth to talk or for a feeling (a calm face has none). 'eyes': bigger eyes, a
+   *  calmer head (no bounce or sway, a hop every 4 s for needsYou), and a mouth only while it talks. 'none': no face. Default: 'eyes' at 32 px and under, 'full' above */
+  detail?: 'full' | 'eyes' | 'none';
+  /** the state's sign. 'full': one for each; thinking has a cloud over 40 px, which reaches outside
+   *  the head's box: up by 14 % of `size` and to the right by 4 %. 'dot': a green tick for done, a corner dot for needsYou
+   *  (orange) and errored (red), and none for the rest. Default: 'dot' at 32 px and under, 'full' above */
+  marks?: 'full' | 'dot' | 'none';
+  /** AN ICON: the shape alone in its full colour, with no face, no motion and no work once settled (a `marks`
+   *  dot or tick stays). Off unless the app asks: an idle head shows its eyes and holds still (`rest`) */
+  icon?: boolean;
+  /** as `<MinimojiHead look>`: while not at `rest`, 'mouse' (the default) follows the page's pointer, 'near' only
+   *  one close by, 'idle' glances about, `{x,y}` in -1..1 is a point, null looks straight out. While a `performance` is active, it has the eyes */
+  lookAt?: 'mouse' | 'near' | 'idle' | { x: number; y: number } | null;
+  /** as `<MinimojiHead>`'s: a `useLine()` player's `performance` plugs in unchanged. It is read every frame the head is on
+   *  screen (never for an icon or a stopped head), so for a resting head that costs nothing, pass it only while the player plays */
+  performance?: PerformanceInput | null;
+  /** as `<MinimojiHead>`'s: one authored gesture, or one of a mood's; bump `generation` to play it again */
+  cue?: MinimojiHeadProps['cue'];
+  /** as `<MinimojiHead>`'s: false, and an expression change plays no performance (a `useLine()` player sends its own `cue`) */
+  emotes?: boolean;
+  /** AT REST, the default: only a head with something going on moves. No blinks, glances or breath, eyes straight out (or at a
+   *  point). A change is drawn, plays out and is held, and a held head costs nothing. 'thinking', 'working', 'connecting' and
+   *  'needsYou' keep moving while shown.
+   *  Pass false for the one the person has selected: it looks about (`lookAt`), blinks and breathes */
+  rest?: boolean;
+  /** the head is drawn and live. Called again when a new `look`, `size`, `detail` or `marks` makes a new one */
+  onReady?: (svg: SVGSVGElement) => void;
+  className?: string;
+  style?: CSSProperties;
+}
+/** A FLAT HEAD: SVG, drawn on the server too, no stage and no anchor. All of a page's share one animation frame; one that
+ *  is off screen or at rest asks for none. Reduced motion keeps the faces, states and the talking mouth, and stops the rest */
+export function MinimojiLight(props: MinimojiLightProps): ReactNode;
