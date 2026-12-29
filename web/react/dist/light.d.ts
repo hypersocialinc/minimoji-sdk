@@ -47,10 +47,10 @@ export interface MinimojiLightProps {
    *  variable `--minimoji-ground`: set it to the colour behind the head */
   agentState?: LightState | null;
   /** how much face. 'full': the eyes, and a mouth to talk or for a feeling (a calm face has none). 'eyes': bigger eyes, a
-   *  calmer head (no bounce or sway, a hop every 4 s for needsYou), and a mouth only while it talks. 'none': no face. Default: 'eyes' at 32 px and under, 'full' above */
+   *  calmer head (no bounce or sway, a hop every 4 s for needsYou; Ember's flame and Boo's hem still move), and a mouth only while it talks. 'none': no face. Default: 'eyes' at 32 px and under, 'full' above */
   detail?: 'full' | 'eyes' | 'none';
-  /** the state's sign. 'full': one for each; thinking has a cloud over 40 px, which reaches outside
-   *  the head's box: up by 14 % of `size` and to the right by 4 %. 'dot': a green tick for done, a corner dot for needsYou
+  /** the state's sign. 'full': one for each, but a working Ember or Boo, whose moving outline says it; thinking has a cloud over 40 px, which reaches outside
+   *  the head's box: up by 9 % of `size` and to the right by 4 %. 'dot': a green tick for done, a corner dot for needsYou
    *  (orange) and errored (red), and none for the rest. Default: 'dot' at 32 px and under, 'full' above */
   marks?: 'full' | 'dot' | 'none';
   /** AN ICON: the shape alone in its full colour, with no face, no motion and no work once settled (a `marks`
