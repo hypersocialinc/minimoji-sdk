@@ -1,6 +1,6 @@
 ---
 name: minimoji-swift
-description: Add Minimoji 3D avatar heads to an iOS app with MinimojiKit — use when asked to "add Minimoji", integrate MinimojiKit, show an avatar head, open the avatar editor (selfie, AI edit), lip-sync a head to a voice, cue a gesture, or read a mood from text.
+description: Add Minimoji 3D avatar heads to an iOS app with MinimojiKit — use when asked to "add Minimoji", integrate MinimojiKit, show an avatar head, open the avatar editor (selfie, AI edit), lip-sync a head to a voice, cue a gesture, read a mood from text, or show a flat Paperling for each agent in a list.
 ---
 
 # MinimojiKit: integrating Minimoji heads in a Swift app
@@ -1154,7 +1154,51 @@ line player using these timings, without transcription. In Swift use
 on the web use `lettersFromAlignment` when building the line. Partner apps
 choose their own play control. These clips are public URL media.
 
-## 10. Gotchas
+## 10. Paperlings: a flat head for each of many agents
+
+**Paperlings** are flat heads, readable at 16 pt, for a chat list, a sidebar or
+a header with many agents in it. `MinimojiPaperlingView` is in `MinimojiKit`
+itself and runs on iOS 17 and macOS 15: no Metal, nothing to download, and the
+same head the web's `<MinimojiPaperling>` draws for the same agent.
+
+```swift
+import SwiftUI
+import MinimojiKit
+
+struct ChatRow: View {
+  struct Agent { var name: String, line: String, state: PaperlingState? }
+  let agent: Agent
+  var body: some View {
+    HStack(spacing: 12) {
+      MinimojiPaperlingView(name: agent.name, size: 40, agentState: agent.state, framesPerSecond: 15, ground: Color(uiColor: .systemBackground))
+      VStack(alignment: .leading) { Text(agent.name).font(.headline); Text(agent.line).foregroundStyle(.secondary) }
+    }
+  }
+}
+```
+
+- **The avatar** is `PaperlingAvatar(dealtTo: name)` (the look the web deals that
+  name; a job word picks the job's shape), `PaperlingAvatar(shape: .cat, color: .teal)`,
+  or a saved one: `try await service.paperling(forKey: key)`. Store its
+  `document` or its key, never a mood, a state or a size. A document from
+  another world or a newer version throws a `PaperlingError` that says so.
+- **`agentState`** is `.working`, `.needsYou` and the rest of `AgentState`, or
+  `.stopped`, the Paperlings' own. Wrap one you have: `PaperlingState(agent.state)`.
+- **`rest` is on by default**: only a head with something going on moves. Pass
+  `rest: false` for the selected one: it blinks, breathes and glances about.
+- **Cost.** A settled head, one scrolled away and an app in the background ask
+  for no frames. `framesPerSecond` (4 to 60) caps the others at the same speed;
+  15 is plenty in a list. A talking head draws at 60.
+- **Talking**: while a `MinimojiLinePlayer` plays, `performance: player`,
+  `expression: player.expression`, `cue: player.cue` and `emotes: false` (the
+  player sends its own nods and emotes); or `talking: true` with no voice behind it.
+- `detail: .hidden` is no face, `marks: .hidden` no sign, `icon: true` the bare shape.
+- **`ground`** is the colour behind the head: it rings the state's sign. A head
+  may draw a little outside its box (a hop, a thought): do not clip it.
+- It is hidden from VoiceOver unless you pass a `label`.
+- `MinimojiMetalHeadView` does not draw a Paperling, and this view draws nothing else.
+
+## 11. Gotchas
 
 - **Never put `current` or locks on a photo request.** A selfie is always a
   new face; the editor sends a photo alone. Calling
@@ -1178,7 +1222,7 @@ choose their own play control. These clips are public URL media.
   `head(for: CharacterSelection)` and `save(character:)` throw
   `AvatarService.SpeciesUnsupported`.
 
-## 11. Web twin
+## 12. Web twin
 
 The same calls exist for React in `@minimoji/react`: `MinimojiHead` takes
 `cue={{ gesture: 'double-take', generation }}` or `{ mood: 'laugh' }` and
