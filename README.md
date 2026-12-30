@@ -56,6 +56,7 @@ Node 20 or later, no dependencies. Prefer no global install? Run
 
 `@minimoji/react` and `@minimoji/heads` (`web/react`, `web/heads`):
 
+- **19.8.0**: a Paperling at `rest` plays each agent state once, then holds a pose that says it. New `interactive` (hover, press, a look at a close pointer) and `selected`. Every head has the same tall eyes, the Director is a megaphone, and a thinking head's cloud floats clear of it (leave 13% of `size` above).
 - **19.7.0** adds Paperlings: flat, light heads for apps with many agents, in `@minimoji/react/paperlings`.
 - **19.6.0** keeps the lips shaped through brief pauses and consonants in live and newly generated speech.
   For recorded dialogue, pass Rhubarb’s `mouthCues` to `say({ audio, mouthCues })` or `buildLine`.
