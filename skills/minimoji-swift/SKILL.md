@@ -1184,8 +1184,14 @@ struct ChatRow: View {
   another world or a newer version throws a `PaperlingError` that says so.
 - **`agentState`** is `.working`, `.needsYou` and the rest of `AgentState`, or
   `.stopped`, the Paperlings' own. Wrap one you have: `PaperlingState(agent.state)`.
-- **`rest` is on by default**: only a head with something going on moves. Pass
-  `rest: false` for the selected one: it blinks, breathes and glances about.
+- **`rest` is on by default**: say only what the agent is doing. Each new state
+  moves once, two seconds at most (`.done` plays a whole emote), and holds a pose
+  that still says it; one the head is first shown with is held at once. Do not
+  pose it by hand with `look`, `expression` or `cue`. `rest: false` keeps it
+  awake: it blinks, breathes, glances about, and a state keeps moving.
+- **`interactive: true`** gives one hop for a tap (not while `.asleep`,
+  `.errored` or `.stopped`), and leaves the tap to the button or row it is in (iPhone and iPad; on a Mac
+  it does nothing). **`selected`** hops once as it becomes true.
 - **Cost.** A settled head, one scrolled away and an app in the background ask
   for no frames. `framesPerSecond` (4 to 60) caps the others at the same speed;
   15 is plenty in a list. A talking head draws at 60.

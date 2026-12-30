@@ -1175,6 +1175,16 @@ export async function POST(request: Request) {
 }
 ```
 
+- **At rest (`rest`, the default) say only what the agent is doing.** Each new
+  `agentState` moves once, two seconds at most (`'done'` plays a whole emote), and
+  holds a pose that still says it; one the head is first shown with is held at
+  once. Do not pose it by hand with `expression`, `lookAt` or `cue`.
+  `rest={false}` keeps it awake: it blinks, breathes, looks about, and a state
+  keeps moving for as long as it is shown.
+- **`interactive`** answers the pointer: a small stretch on hover, one hop for a
+  press, and resting eyes that follow a pointer close by; nothing while
+  `'asleep'`, `'errored'` or `'stopped'`. **`selected`** hops
+  once as it becomes true: set it when the person picks or grabs that agent.
 - In Next.js everything in `@minimoji/react/paperlings` is client code: a server
   file can `import type` from it and render `<MinimojiPaperling>`, but calling
   `paperlingAvatar` or `dealPaperling` there throws. Make the document in the client.
