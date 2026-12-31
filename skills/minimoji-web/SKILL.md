@@ -1185,6 +1185,11 @@ export async function POST(request: Request) {
   press, and resting eyes that follow a pointer close by; nothing while
   `'asleep'`, `'errored'` or `'stopped'`. **`selected`** hops
   once as it becomes true: set it when the person picks or grabs that agent.
+- **`setPaperlingFrames({ fps: 30 })`** redraws the page's Paperlings at most 30
+  times a second (10 to 60; 60 unless you call it). Call it once, before or after
+  heads are on the page. An app that shows many agents all day uses 30: movement
+  keeps its speed, a change is still drawn at once, and a talking head brings the
+  page back to 60 while it talks.
 - In Next.js everything in `@minimoji/react/paperlings` is client code: a server
   file can `import type` from it and render `<MinimojiPaperling>`, but calling
   `paperlingAvatar` or `dealPaperling` there throws. Make the document in the client.

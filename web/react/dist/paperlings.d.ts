@@ -78,7 +78,7 @@ export interface MinimojiPaperlingProps {
   /** as `<MinimojiHead look>`: while not at `rest` (or `interactive`), 'mouse' (the default) follows the page's pointer, 'near' only
    *  one close by, 'idle' glances about, `{x,y}` in -1..1 is a point, null looks straight out. While a `performance` is active, it has the eyes */
   lookAt?: 'mouse' | 'near' | 'idle' | { x: number; y: number } | null;
-  /** as `<MinimojiHead>`'s: a `useLine()` player's `performance` plugs in unchanged. It is read every frame the head is on
+  /** as `<MinimojiHead>`'s: a `useLine()` player's `performance` plugs in unchanged. It is read each time the page is drawn (`setPaperlingFrames`) while the head is on
    *  screen (never for an icon or a stopped head), so for a resting head that costs nothing, pass it only while the player plays */
   performance?: PerformanceInput | null;
   /** as `<MinimojiHead>`'s: one authored gesture, or one of a mood's; bump `generation` to play it again */
@@ -103,3 +103,8 @@ export interface MinimojiPaperlingProps {
 /** A FLAT HEAD: SVG, drawn on the server too, no stage and no anchor. All of a page's share one animation frame; one that
  *  is off screen or at rest asks for none. Reduced motion keeps the faces, states and the talking mouth, and stops the rest */
 export function MinimojiPaperling(props: MinimojiPaperlingProps): ReactNode;
+
+/** HOW OFTEN THE PAGE'S PAPERLINGS ARE REDRAWN, at most: 10 to 60 times a second, 60 by default. One setting for the whole page,
+ *  before or after its heads are on it. Movement keeps its true speed, a change is still drawn at once, and while a head talks
+ *  (`talking`, or a `performance` with a mouth) the page draws at up to 60. Fewer frames cost less; how many heads move hardly matters */
+export function setPaperlingFrames(options: { fps?: number }): void;
